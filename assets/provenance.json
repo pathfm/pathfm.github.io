@@ -1,0 +1,80 @@
+{
+  "trajectory_source": "Overleaf/analysis/20261015/original_plotting/chaos_fixed_cases.npz",
+  "trajectory_source_sha256": "1960fb457d6b7682b6244c1ffd2be1959e988aa9dd5ab718714887747b0ee2f1",
+  "trajectory_description": "Saved paper examples. Each model has one 4096-step continuation per system. PathFM uses the final WSD2.1M checkpoint with ten-step Euler sampling. Source values are rounded to five decimal places for display. No interpolation or smoothing.",
+  "benchmark_source": "Overleaf/analysis/rebuttal_apply_20261117/evidence/paper_results.json",
+  "benchmark_source_sha256": "1f5159605dcb17444d4aac8a3fccaa68ea9dc0778a2fb1c54a70afde75413877",
+  "benchmark_description": "November 2026 manuscript revision. FEV100, FPS94, TIME98. FPS uses best tested quantile completions and matched stratification for PathFM and quantile completions.",
+  "paper_title": "PathFM: Fast Generative Forecasting of Multivariate Trajectories",
+  "paper": "https://arxiv.org/abs/2610.22358",
+  "figures": [
+    {
+      "asset": "method.webp",
+      "source": "Overleaf/figures/training_pipeline.pdf",
+      "sha256": "218ac648902b7ba2ec0f1478416937f5580f57fcfd121d21efe33c9049d0baf0"
+    },
+    {
+      "asset": "functionals.webp",
+      "source": "Overleaf/figures/forecast_functionals.pdf",
+      "sha256": "64b1d856b288acb4809a094c99c4031e832ea6dc19eeae55d8d00750d2a71cf0"
+    },
+    {
+      "asset": "trajectories.webp",
+      "source": "Overleaf/figures/chaos_continuations.pdf",
+      "sha256": "1e736b83b5fa9222b77ff48b1cb78ffcda4253f324ca5480cdb731ce553177c6"
+    }
+  ],
+  "fps_components": {
+    "source": "Overleaf/analysis/rebuttal_apply_20261117/evidence/component_plot_inputs.json",
+    "source_sha256": "5e8213ae128f8f48ce7be133e20a07392531c5134c4f2a664e80b27a08becb9f",
+    "identity_note": "Model identities and completions follow the entry IDs and the active manuscript's table tab:fps_main. The source plotting file has stale name/completion metadata for some baseline rows.",
+    "display": "Definitions of all six component scores in the main page body, with exact scores for five models in an expandable table and downloadable JSON."
+  },
+  "latency_comparison": {
+    "source": "Overleaf/analysis/20261015/original_plotting/rendered_final/pathfm_scaling_latency/inputs/points.json",
+    "source_sha256": "0f5a32c6ea62eb20132f888a33a875bcb0522a3a2a7163ffa9d0250a485973c3",
+    "paper_figure": "Overleaf/figures/pathfm_scaling_latency.pdf",
+    "paper_figure_sha256": "797bce366bd77a1f3e0efe8ebc6c4a58e14593aa42639ca0a7914f1a092284a6",
+    "description": "All fourteen accuracy and latency coordinates, quartiles, and parameter counts are copied from the inputs used to render the active manuscript figure. The FPS baseline completions are specific to this timing study.",
+    "display": "Compact plots use Caltech orange for both PathFM models. One shared inspector reports parameters, FEV skill, FPS skill, and the median latency for 32 forecast paths.",
+    "static_fallback": {
+      "asset": "accuracy-latency.webp",
+      "sha256": "90f2b85a6240b7369fa82755089336608668f6d2314634a606010aea9adfef64",
+      "description": "Static rendering of the website plots, using the same measured coordinates and bubble areas."
+    }
+  },
+  "path_illustration": {
+    "type": "conceptual illustration",
+    "source": "paths.js",
+    "source_sha256": "6942273fe14f84fb58c1f613bb3c62b6c5875f15c09e331df7dc539bfd7d3d6c",
+    "description": "Three fixed illustrative trajectories show how one ensemble yields totals, maxima, and first threshold-crossing times.",
+    "horizon": 8,
+    "threshold": 4.5
+  },
+  "context_comparison": {
+    "sources": [
+      {
+        "path": "reports/assets/1112+context-sensitivity_assets/sources/context/aggregate_scores.csv",
+        "sha256": "1983c93fd0e70f4f1383588a003cd6030f84549e706f0ce91773c9430e37f8ef"
+      },
+      {
+        "path": "reports/assets/1112+context-sensitivity_assets/sources/context/paired_comparisons.csv",
+        "sha256": "704490fc1cbf0c231285a7775b05a92ae376d384a7783180b93774eef2abcc3f"
+      },
+      {
+        "path": "Overleaf/sections/app_forecast_quality.tex",
+        "sha256": "18e6b8a44c6169f3b23f61cc71802d0adc8c336a69e836cf37c0c87c666b9a64"
+      }
+    ],
+    "data_asset": "context-data.json",
+    "data_sha256": "345270ae356b2fde7a4a61f690e39d76c110472be994ee9a02b279f4644a3810",
+    "manuscript_table": "tab:context_sensitivity",
+    "description": "Equal raw-history limits for PathFM-300M and TimesFM-3 with history AR(1)/IQF completion. Four context caps, 94 tasks, 128 stratified paths, and four sampling seeds. Scores and paired task/family intervals are copied without rounding from the archived evaluation CSV; displayed values use four decimals."
+  },
+  "benchmark_ranking_cutoff": {
+    "date": "2026-09-26",
+    "source": "Overleaf/sections/introduction_annan.tex",
+    "source_sha256": "7f31e79556050c0763ff92b31e0c9b0243547d07f0a9abded4ecf2ce2637aa2d",
+    "description": "Ranking cutoff stated in the introduction included by the active main.tex; also present in the November revision PDF text. This is distinct from the results-file update date."
+  }
+}

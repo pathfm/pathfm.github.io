@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <meta name="description" content="PathFM learns a conditional flow over complete multivariate futures. Explore the method, forecasting results, pretrained models, and long chaotic continuations.">
+  <meta property="og:title" content="PathFM — Fast Generative Forecasting of Multivariate Trajectories">
+  <meta property="og:description" content="Complete forecast paths. Fast ensemble sampling. Open code and weights.">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://pathfm.github.io/">
+  <meta property="og:image" content="https://pathfm.github.io/assets/social.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <title>PathFM · Fast Generative Forecasting of Multivariate Trajectories</title>
+  <link rel="canonical" href="https://pathfm.github.io/">
+  <link rel="icon" type="image/png" href="assets/favicon.png">
+  <link rel="preload" href="assets/fonts/caveat-semibold-latin.woff" as="font" type="font/woff" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <script src="assets/data.js" defer></script>
+  <script src="site.js" defer></script>
+  <script src="assets/latency-data.js" defer></script>
+  <script src="latency.js" defer></script>
+  <script src="paths.js" defer></script>
+  <script src="assets/context-data.js" defer></script>
+  <script src="context.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="wrap nav-inner">
+      <a class="wordmark" href="#top" aria-label="PathFM home">Path<span>FM</span><span class="wordmark-dot" aria-hidden="true"></span></a>
+      <nav aria-label="Main navigation">
+        <a href="#results">Results</a>
+        <a class="nav-secondary" href="#chaos">Rollouts</a>
+        <a class="nav-secondary" href="#method">Method</a>
+        <a href="#fps-bench">fps-bench</a>
+        <a class="nav-secondary" href="#models">Models</a>
+        <a class="nav-code" href="https://github.com/autogluon/PathFM">Code <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero wrap" id="top" aria-labelledby="paper-title">
+      <div class="hero-project">
+        <p class="project-name">Path<span>FM</span></p>
+        <p class="acceptance-note">Accepted at <span>ICLR 2027</span></p>
+      </div>
+      <h1 id="paper-title">Fast generative forecasting <br>of multivariate trajectories</h1>
+      <p class="hero-description">Making flow sampling practical for multivariate forecasting.</p>
+      <div class="authors" aria-label="Authors">
+        <span>Jiachen Yao<sup>1</sup></span>
+        <span>Xiyuan Zhang<sup>2</sup></span>
+        <span>Annan Yu<sup>2</sup></span>
+        <span>Boran Han<sup>2</sup></span>
+        <span>Abdul Fatir Ansari<sup>2</sup></span>
+        <span>Shuai Zhang<sup>2</sup></span>
+        <span>Michael Bohlke-Schneider<sup>2</sup></span>
+        <span>Bernie Wang<sup>2</sup></span>
+      </div>
+      <p class="affiliations"><span><sup>1</sup> California Institute of Technology</span><span><sup>2</sup> Amazon</span></p>
+      <div class="resource-links">
+        <a class="button button-primary" href="https://arxiv.org/abs/2610.22358">Read the paper <span aria-hidden="true">↗</span></a>
+        <a class="button" href="https://github.com/autogluon/PathFM">Code <span aria-hidden="true">↗</span></a>
+        <a class="button" href="#models">Model weights <span aria-hidden="true">↓</span></a>
+        <a class="text-link" href="#fps-bench">Explore fps-bench <span aria-hidden="true">↓</span></a>
+      </div>
+    </section>
+
+    <section class="wrap section results-section" id="results" aria-labelledby="results-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">General-corpus results</p>
+          <h2 id="results-heading">Forecasting accuracy<br>and path quality</h2>
+        </div>
+        <p>PathFM is evaluated on established forecasting benchmarks and fps-bench, which measures the quality of complete trajectories.
+          The 300M model has the highest aggregate FPS point estimate among the compared models.
+        </p>
+      </div>
+      <div class="result-summary" aria-label="General model scores using 32 forecast paths">
+        <article class="result-highlight">
+          <h3>fev-bench</h3>
+          <p class="result-metric">Marginal forecasting skill ↑</p>
+          <p class="highlight-value" data-score-model="PathFM-300M" data-score-metric="FEV skill">0.4735</p>
+          <p class="highlight-model">PathFM-300M</p>
+          <p class="secondary-score">PathFM-126M <span data-score-model="PathFM-126M" data-score-metric="FEV skill">0.4640</span></p>
+        </article>
+        <article class="result-highlight">
+          <h3>fps-bench</h3>
+          <p class="result-metric">Forecast Path Score ↑</p>
+          <p class="highlight-value fps-value" data-score-model="PathFM-300M" data-score-metric="FPS skill">0.5458</p>
+          <p class="highlight-model">PathFM-300M</p>
+          <p class="secondary-score">PathFM-126M <span class="fps-value" data-score-model="PathFM-126M" data-score-metric="FPS skill">0.5386</span></p>
+        </article>
+        <article class="result-highlight">
+          <h3>TIME</h3>
+          <p class="result-metric">Normalized CRPS ↓</p>
+          <p class="highlight-value" data-score-model="PathFM-300M" data-score-metric="TIME CRPS">0.5525</p>
+          <p class="highlight-model">PathFM-300M</p>
+          <p class="secondary-score">PathFM-126M <span data-score-model="PathFM-126M" data-score-metric="TIME CRPS">0.5534</span></p>
+        </article>
+      </div>
+      <p class="summary-protocol">General models evaluated with 32 forecast paths on 100 FEV tasks, 94 FPS tasks, and 98 TIME configurations.</p>
+      <div class="model-comparison" id="model-comparison" hidden>
+        <div class="model-comparison-heading">
+          <h3 id="model-comparison-title">Compare forecasting models</h3>
+          <div class="carousel-controls" role="group" aria-label="Benchmark comparison controls" hidden>
+            <button type="button" data-model-direction="-1" aria-controls="model-carousel" aria-label="Previous benchmark"><span aria-hidden="true">←</span></button>
+            <button type="button" data-model-direction="1" aria-controls="model-carousel" aria-label="Next benchmark"><span aria-hidden="true">→</span></button>
+          </div>
+        </div>
+        <div class="model-carousel" id="model-carousel" role="region" tabindex="0" aria-labelledby="model-comparison-title" aria-describedby="model-carousel-note">
+          <div class="model-track"><ul class="model-card-group" id="benchmark-cards"></ul></div>
+        </div>
+        <p class="model-carousel-note" id="model-carousel-note">Models are ranked within each benchmark.
+          Scroll or use the arrows to compare all three.
+          <span>Ranking cutoff: <time datetime="2026-09-26">September 26, 2026</time>.</span>
+        </p>
+      </div>
+    </section>
+
+    <section class="wrap chaos-section" id="chaos" aria-labelledby="viewer-heading">
+      <div class="trajectory-viewer">
+        <div class="viewer-header">
+          <div>
+            <p class="eyebrow">Forecasts of chaotic systems</p>
+            <h2 id="viewer-heading">Chaotic rollouts over 4,096 steps</h2>
+          </div>
+          <div class="segmented system-controls" role="group" aria-label="Dynamical system">
+            <button type="button" data-system="Lorenz" aria-pressed="true">Lorenz</button>
+            <button type="button" data-system="Rossler" aria-pressed="false">Rössler</button>
+            <button type="button" data-system="Halvorsen" aria-pressed="false">Halvorsen</button>
+          </div>
+        </div>
+        <div class="viewer-body" id="interactive-viewer" hidden>
+          <article class="rollout-panel pathfm-panel" data-model="PathFM" aria-labelledby="pathfm-rollout-title">
+            <h3 id="pathfm-rollout-title">PathFM</h3>
+            <div class="phase-panel">
+              <div class="plot-heading"><span>State-space portrait</span><span class="phase-coordinates">x · z</span></div>
+              <canvas class="phase-canvas" role="img" aria-label="PathFM Lorenz state-space portrait."></canvas>
+            </div>
+            <div class="trace-panel">
+              <div class="plot-heading"><span>Time evolution</span><span>x coordinate</span></div>
+              <canvas class="trace-canvas" role="img" aria-label="PathFM Lorenz time evolution."></canvas>
+            </div>
+          </article>
+          <article class="rollout-panel panda-panel" data-model="PANDA" aria-labelledby="panda-rollout-title">
+            <h3 id="panda-rollout-title">PANDA</h3>
+            <div class="phase-panel">
+              <div class="plot-heading"><span>State-space portrait</span><span class="phase-coordinates">x · z</span></div>
+              <canvas class="phase-canvas" role="img" aria-label="PANDA Lorenz state-space portrait."></canvas>
+            </div>
+            <div class="trace-panel">
+              <div class="plot-heading"><span>Time evolution</span><span>x coordinate</span></div>
+              <canvas class="trace-canvas" role="img" aria-label="PANDA Lorenz time evolution."></canvas>
+            </div>
+          </article>
+          <article class="rollout-panel chronos-panel" data-model="Chronos-2 FT" aria-labelledby="chronos-rollout-title">
+            <h3 id="chronos-rollout-title">Chronos-2 FT</h3>
+            <div class="phase-panel">
+              <div class="plot-heading"><span>State-space portrait</span><span class="phase-coordinates">x · z</span></div>
+              <canvas class="phase-canvas" role="img" aria-label="Fine-tuned Chronos-2 Lorenz state-space portrait."></canvas>
+            </div>
+            <div class="trace-panel">
+              <div class="plot-heading"><span>Time evolution</span><span>x coordinate</span></div>
+              <canvas class="trace-canvas" role="img" aria-label="Fine-tuned Chronos-2 Lorenz time evolution."></canvas>
+            </div>
+          </article>
+        </div>
+        <img id="viewer-fallback" class="viewer-fallback" src="assets/trajectories.webp" alt="Paper figure comparing PathFM, PANDA, and fine-tuned Chronos-2 on Lorenz and Halvorsen. PathFM preserves broad attractor structure over 4,096 forecast steps." width="2200" height="1056">
+        <div class="viewer-controls" id="viewer-controls" hidden>
+          <div class="trace-legend" aria-label="Shared plot legend">
+            <span><i class="legend-line history"></i>History</span>
+            <span><i class="legend-line observed"></i>Observed continuation</span>
+          </div>
+          <div class="playback-controls">
+            <button type="button" class="replay-button" id="replay" aria-label="Replay forecast"><span aria-hidden="true">↻</span> Replay</button>
+            <label class="sr-only" for="forecast-step">Forecast steps shown</label>
+            <input id="forecast-step" type="range" min="64" max="4096" step="1" value="4096" aria-valuetext="4,096 forecast steps">
+            <output id="step-output" for="forecast-step">4,096 steps</output>
+          </div>
+        </div>
+      </div>
+      <p class="figure-caption">Saved predictions from the paper.
+        One continuation per model and system, following 512 observed steps.
+        All three models share the same plot scales and forecast interval.
+        PathFM uses the 126M chaotic model with ten-step Euler sampling.
+        <a href="assets/trajectories.pdf">Paper figure <span aria-hidden="true">↗</span></a>
+      </p>
+    </section>
+
+    <div class="path-evaluation wrap section" id="path-evaluation">
+    <section class="overview" id="overview" aria-labelledby="overview-heading">
+      <div class="section-intro">
+        <p class="eyebrow">Why forecast paths?</p>
+        <h2 id="overview-heading">Forecast totals, peaks, and event times</h2>
+      </div>
+      <div class="overview-copy">
+        <p>Each sampled trajectory gives a possible total, peak, and threshold-crossing time.
+          Across the ensemble, these values form predictive distributions.
+        </p>
+        <p class="overview-connection">PathFM samples complete multivariate trajectories.
+          The same ensemble supports all three quantities.
+        </p>
+        <figure class="path-explainer" aria-labelledby="path-explainer-heading">
+          <div class="path-explainer-heading"><h3 id="path-explainer-heading">One ensemble, three questions</h3><span>Illustration</span></div>
+          <div class="function-controls" role="group" aria-label="Quantity derived from the forecast paths" hidden>
+            <button type="button" data-functional="total" aria-pressed="true">Total</button>
+            <button type="button" data-functional="peak" aria-pressed="false">Peak</button>
+            <button type="button" data-functional="crossing" aria-pressed="false">Crossing time</button>
+          </div>
+          <svg id="path-functional-plot" viewBox="0 0 400.8125 210" role="img" aria-label="Illustrative ensemble, eight forecast steps. Cumulative totals: path A 36.8, path B 35.3, path C 28.5. Path A is highlighted." aria-describedby="path-functional-description"><title>Illustrative forecast paths: cumulative totals</title><rect x="27" y="22" width="95.40340909090908" height="157" fill="#f7f8f9"></rect><line x1="27" x2="376.8125" y1="179" y2="179" class="path-grid"></line><text x="19" y="182" class="path-axis" text-anchor="end">0</text><line x1="27" x2="376.8125" y1="134.14285714285714" y2="134.14285714285714" class="path-grid"></line><text x="19" y="137.14285714285714" class="path-axis" text-anchor="end">2</text><line x1="27" x2="376.8125" y1="89.28571428571429" y2="89.28571428571429" class="path-grid"></line><text x="19" y="92.28571428571429" class="path-axis" text-anchor="end">4</text><line x1="27" x2="376.8125" y1="44.428571428571445" y2="44.428571428571445" class="path-grid"></line><text x="19" y="47.428571428571445" class="path-axis" text-anchor="end">6</text><text x="122.40340909090908" y="199" class="path-axis" text-anchor="middle">Now</text><text x="249.60795454545453" y="199" class="path-axis" text-anchor="middle">+4</text><text x="376.8125" y="199" class="path-axis" text-anchor="middle">+8</text><text x="32" y="12" class="path-axis">History</text><text x="131.40340909090907" y="12" class="path-axis">Forecast steps</text><line x1="122.40340909090908" x2="122.40340909090908" y1="22" y2="179" stroke="#c0c6cb" stroke-dasharray="3 4"></line><rect x="143.39215909090908" y="102.74285714285715" width="21.624772727272727" height="76.25714285714285" fill="#087f72" fill-opacity="0.1" class="functional-total-bar"></rect><rect x="175.19329545454545" y="89.28571428571429" width="21.624772727272727" height="89.71428571428571" fill="#087f72" fill-opacity="0.1" class="functional-total-bar"></rect><rect x="206.9944318181818" y="71.34285714285714" width="21.624772727272727" height="107.65714285714286" fill="#087f72" fill-opacity="0.1" class="functional-total-bar"></rect><rect x="238.79556818181817" y="42.18571428571431" width="21.624772727272727" height="136.8142857142857" fill="#087f72" fill-opacity="0.1" class="functional-total-bar"></rect><rect x="270.5967045454545" y="53.400000000000006" width="21.624772727272727" height="125.6" fill="#087f72" fill-opacity="0.1" class="functional-total-bar"></rect><rect x="302.397840909091" y="69.1" width="21.624772727272727" height="109.9" fill="#087f72" fill-opacity="0.1" class="functional-total-bar"></rect><rect x="334.19897727272723" y="84.8" width="21.624772727272727" height="94.2" fill="#087f72" fill-opacity="0.1" class="functional-total-bar"></rect><rect x="366.0001136363636" y="93.77142857142857" width="21.624772727272727" height="85.22857142857143" fill="#087f72" fill-opacity="0.1" class="functional-total-bar"></rect><path d="M27,125.17142857142858 L58.80113636363636,116.2 L90.60227272727272,119.56428571428572 L122.40340909090908,111.71428571428572" fill="none" stroke="#535d66" stroke-width="1.7"></path><path d="M122.40340909090908,111.71428571428572 L154.20454545454544,116.2 L186.0056818181818,100.5 L217.80681818181816,89.28571428571429 L249.60795454545453,80.3142857142857 L281.4090909090909,62.37142857142857 L313.2102272727273,48.91428571428571 L345.0113636363636,66.85714285714286 L376.8125,75.82857142857142" fill="none" stroke="#b1bac2" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" data-example-path="1" class="functional-forecast-path"></path><path d="M122.40340909090908,111.71428571428572 L154.20454545454544,111.71428571428572 L186.0056818181818,118.44285714285715 L217.80681818181816,102.74285714285715 L249.60795454545453,91.52857142857142 L281.4090909090909,82.55714285714286 L313.2102272727273,87.04285714285716 L345.0113636363636,96.01428571428572 L376.8125,102.74285714285715" fill="none" stroke="#b1bac2" stroke-width="1.4" stroke-linejoin="round" stroke-linecap="round" data-example-path="2" class="functional-forecast-path"></path><path d="M122.40340909090908,111.71428571428572 L154.20454545454544,102.74285714285715 L186.0056818181818,89.28571428571429 L217.80681818181816,71.34285714285714 L249.60795454545453,42.18571428571431 L281.4090909090909,53.400000000000006 L313.2102272727273,69.1 L345.0113636363636,84.8 L376.8125,93.77142857142857" fill="none" stroke="#087f72" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round" data-example-path="0" class="functional-forecast-path"></path><line x1="378.8125" x2="383.8125" y1="75.82857142857142" y2="75.82857142857142" stroke="#b1bac2" stroke-width="0.8"></line><text x="386.8125" y="78.82857142857142" font-size="10" font-weight="400" fill="#727b84">B</text><line x1="378.8125" x2="383.8125" y1="93.77142857142857" y2="93.77142857142857" stroke="#b1bac2" stroke-width="0.8"></line><text x="386.8125" y="96.77142857142857" font-size="10" font-weight="700" fill="#087f72">A</text><line x1="378.8125" x2="383.8125" y1="102.74285714285715" y2="107.77142857142857" stroke="#b1bac2" stroke-width="0.8"></line><text x="386.8125" y="110.77142857142857" font-size="10" font-weight="400" fill="#727b84">C</text></svg>
+          <div class="functional-results-heading"><strong id="path-functional-title">Cumulative totals</strong><span>8 forecast steps</span></div>
+          <div class="functional-results" role="group" aria-label="Inspect an illustrative path">
+            <button type="button" data-path="0" aria-pressed="true" disabled><span><i aria-hidden="true">A</i>Path A</span><strong>36.8</strong></button>
+            <button type="button" data-path="1" aria-pressed="false" disabled><span><i aria-hidden="true">B</i>Path B</span><strong>35.3</strong></button>
+            <button type="button" data-path="2" aria-pressed="false" disabled><span><i aria-hidden="true">C</i>Path C</span><strong>28.5</strong></button>
+          </div>
+          <figcaption id="path-functional-description" class="sr-only">Add the eight forecast values along each path.
+            The resulting totals form a predictive distribution.
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <section class="fps-section" id="fps-bench" aria-labelledby="fps-heading">
+      <header class="fps-heading">
+        <p class="eyebrow">Evaluating forecast paths</p>
+        <h2 id="fps-heading">Forecast Path Score Bench</h2>
+        <p class="fps-intro">Measure the quality of complete trajectories and the quantities derived from them.</p>
+        <div class="fps-facts" aria-label="Benchmark scope">
+          <span><strong>94</strong> tasks</span>
+          <span><strong>6</strong> scores</span>
+          <span><strong>32</strong> paths</span>
+        </div>
+      </header>
+      <div class="score-explanations" aria-labelledby="score-explanations-heading">
+        <h3 class="sr-only" id="score-explanations-heading">What each score measures</h3>
+        <div class="score-grid">
+          <article>
+            <div class="score-heading">
+              <svg class="score-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 24 9 16 16 19 23 8 29 12" class="score-icon-reference"/><path d="M3 25 9 20 16 12 23 15 29 5"/><path d="M16 13v5" stroke-dasharray="1 2"/></svg>
+              <div><h4>Energy score</h4><span class="score-abbreviation">ES · Full trajectories</span></div>
+            </div>
+            <p>Compares complete forecast paths with the observed future through distances between trajectories.</p>
+          </article>
+          <article>
+            <div class="score-heading">
+              <svg class="score-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 24h26" class="score-icon-reference"/><path d="M5 22v-8m0 0-3 3m3-3 3 3M16 21V6m0 0-3 3m3-3 3 3M27 9v11m0 0-3-3m3 3 3-3"/></svg>
+              <div><h4>Differenced energy score</h4><span class="score-abbreviation">DES · Local changes</span></div>
+            </div>
+            <p>Scores the initial value and successive increments to assess how trajectories change over time.</p>
+          </article>
+          <article>
+            <div class="score-heading">
+              <svg class="score-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M5 25 12 18 20 20 27 7" class="score-icon-reference"/><path d="M5 21V7h22M12 15V11h15"/><circle cx="5" cy="25" r="2"/><circle cx="27" cy="7" r="2"/></svg>
+              <div><h4>Variogram score</h4><span class="score-abbreviation">VS · Temporal dependence</span></div>
+            </div>
+            <p>Checks differences between pairs of forecast times to assess their temporal dependence.</p>
+          </article>
+          <article data-functional-score="total" class="is-highlighted">
+            <div class="score-heading">
+              <svg class="score-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 25V19l7-8 7 4 6-8 6 6v12Z" class="score-icon-area"/><path d="M3 19 10 11 17 15 23 7 29 13"/><path d="M3 26h26" class="score-icon-reference"/></svg>
+              <div><h4>Total CRPS</h4><span class="score-abbreviation">Total · Accumulation</span></div>
+            </div>
+            <p>Evaluates uncertainty in the sum over the horizon, such as cumulative demand or energy production.</p>
+          </article>
+          <article data-functional-score="peak">
+            <div class="score-heading">
+              <svg class="score-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 24 10 17 17 7 24 18 29 15"/><path d="M3 7h26" class="score-icon-reference" stroke-dasharray="2 3"/><circle cx="17" cy="7" r="3" class="score-icon-event"/></svg>
+              <div><h4>Maximum CRPS</h4><span class="score-abbreviation">Max · Peak values</span></div>
+            </div>
+            <p>Evaluates uncertainty in the largest future value, such as peak electricity load.</p>
+          </article>
+          <article data-functional-score="crossing">
+            <div class="score-heading">
+              <svg class="score-icon" viewBox="0 0 32 32" aria-hidden="true"><path d="M3 15h26" class="score-icon-reference" stroke-dasharray="2 3"/><path d="M3 26 10 22 18 11 25 7 29 10"/><path d="M18 12v15" class="score-icon-reference"/><circle cx="18" cy="11" r="3" class="score-icon-event"/></svg>
+              <div><h4>First-passage CRPS</h4><span class="score-abbreviation">FPT · Event timing</span></div>
+            </div>
+            <p>Evaluates when a path first crosses a history-derived threshold, including uncertainty in event timing.</p>
+          </article>
+        </div>
+        <div class="fps-score-note">
+          <p><strong>Reading the scores.</strong>
+            Zero matches Seasonal Naive, and higher is better.
+            FPS combines loss ratios across all tasks and components with an equally weighted geometric mean.
+          </p>
+          <a class="text-link" href="https://github.com/autogluon/PathFM#forecast-path-score-bench-fps-bench">Benchmark documentation <span aria-hidden="true">↗</span></a>
+        </div>
+      </div>
+      <details class="component-values">
+        <summary><span>View component scores</span><span class="expand-symbol" aria-hidden="true">+</span></summary>
+        <p class="component-protocol">The comparison uses 32 stratified paths.
+          Quantile baselines use history AR(1) with IQF tails.
+        </p>
+        <div class="component-table-wrap">
+          <table class="component-table">
+            <caption>FPS component skills on 94 tasks with 32 paths. Higher is better.</caption>
+            <thead><tr><th scope="col">Model</th><th scope="col">ES</th><th scope="col">DES</th><th scope="col">VS</th><th scope="col">Total</th><th scope="col">Max</th><th scope="col">FPT</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">PathFM-300M</th><td>0.4995</td><td>0.4595</td><td>0.6305</td><td>0.5476</td><td>0.5234</td><td>0.5924</td></tr>
+              <tr><th scope="row">PathFM-126M</th><td>0.4917</td><td>0.4557</td><td>0.6244</td><td>0.5383</td><td>0.5103</td><td>0.5896</td></tr>
+              <tr><th scope="row">TimesFM-3</th><td>0.5061</td><td>0.4574</td><td>0.6171</td><td>0.5586</td><td>0.4860</td><td>0.6171</td></tr>
+              <tr><th scope="row">Chronos-2</th><td>0.4928</td><td>0.4457</td><td>0.6077</td><td>0.5382</td><td>0.4724</td><td>0.5856</td></tr>
+              <tr><th scope="row">Toto-2.0-2.5B</th><td>0.4569</td><td>0.4303</td><td>0.5639</td><td>0.5022</td><td>0.4242</td><td>0.5881</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <a class="text-link" href="assets/fps-components.json" download>Download score data <span aria-hidden="true">↓</span></a>
+      </details>
+    </section>
+    </div>
+
+    <section class="method-section section" id="method" aria-labelledby="method-heading">
+      <div class="wrap">
+        <div class="section-heading">
+          <div>
+            <p class="eyebrow">Efficient trajectory generation</p>
+            <h2 id="method-heading">Accuracy, model size, and latency</h2>
+          </div>
+          <p>PathFM generates 32 forecast paths in 51.6 ms with its 126M model.
+            Compare both model sizes with baselines in forecasting accuracy and inference cost.
+          </p>
+        </div>
+        <div class="performance-strip">
+          <div><strong>32</strong><span>complete forecast paths</span></div>
+          <div><strong>51.6 <small>ms</small></strong><span>ensemble generation on an L4</span></div>
+          <div><strong>1</strong><span>evaluation per forecast block</span></div>
+        </div>
+        <p class="measurement-note">Measured with the 126M general model, one history, 2,048 context steps, and a 288-step horizon.
+          <a href="https://arxiv.org/abs/2610.22358">End-to-end latency protocol <span aria-hidden="true">↗</span></a>
+        </p>
+        <figure class="latency-figure" id="latency">
+          <div class="latency-chart-heading">
+            <div class="latency-workload"><strong>NVIDIA L4</strong><span>Batch 1 · Context 2,048 · Horizon 288</span></div>
+            <div class="latency-series-key" aria-label="Model colors" hidden>
+              <span><i class="latency-key-dot key-pathfm" aria-hidden="true"></i>PathFM</span>
+              <span><i class="latency-key-dot key-baseline" aria-hidden="true"></i>Baselines</span>
+            </div>
+          </div>
+          <div id="latency-interactive" hidden>
+            <div class="latency-plots">
+              <div class="latency-panel">
+                <div class="latency-panel-heading"><h3>Marginal accuracy</h3><span>Nine quantiles</span></div>
+                <p>FEV skill ↑</p>
+                <svg class="latency-plot" data-latency-suite="FEV" role="group" aria-label="FEV skill versus median latency. Circle area represents parameter count. Select a model to inspect its values."></svg>
+              </div>
+              <div class="latency-panel">
+                <div class="latency-panel-heading"><h3>Path accuracy</h3><span>32 forecast paths</span></div>
+                <p>FPS skill ↑</p>
+                <svg class="latency-plot" data-latency-suite="FPS" role="group" aria-label="FPS skill versus median latency. Circle area represents parameter count. Select a model to inspect its values."></svg>
+              </div>
+            </div>
+            <div class="latency-explore">
+              <div class="latency-model-picker">
+                <label for="latency-model-select">Inspect a model</label>
+                <select id="latency-model-select"></select>
+              </div>
+              <dl class="latency-selected-metrics">
+                <div><dt>Model size</dt><dd id="latency-selected-size">126.3M</dd></div>
+                <div><dt>FEV skill</dt><dd id="latency-selected-fev-skill">0.4640</dd></div>
+                <div><dt>FPS skill</dt><dd id="latency-selected-fps-skill">0.5386</dd></div>
+                <div><dt>Latency (32 paths)</dt><dd><span id="latency-selected-time">51.6</span> <small>ms</small></dd></div>
+              </dl>
+            </div>
+            <p class="latency-explore-note">Circle area represents model size.
+              Hover, tap, or select a model to inspect its measurements.
+            </p>
+            <p id="latency-selection-status" class="sr-only" role="status" aria-live="polite"></p>
+            <details class="latency-values">
+              <summary><span>Exact values and timing protocol</span><span class="expand-symbol" aria-hidden="true">+</span></summary>
+              <p>Context 2,048, horizon 288, one channel, and batch size 1.
+                Latencies are medians of 35 synchronized end-to-end calls in seven blocks after warmup, with randomized execution order.
+              </p>
+              <div class="latency-table-wrap">
+                <table class="latency-table">
+                  <caption>Values from the paper’s accuracy–latency figure.</caption>
+                  <thead><tr><th scope="col">Model</th><th scope="col">Parameters (M)</th><th scope="col">FEV skill ↑</th><th scope="col">Quantiles (ms)</th><th scope="col">FPS skill ↑</th><th scope="col">Paths (ms)</th></tr></thead>
+                  <tbody id="latency-table-body"></tbody>
+                </table>
+              </div>
+            </details>
+          </div>
+          <img id="latency-fallback" src="assets/accuracy-latency.webp" alt="Two plots compare FEV and FPS skill against latency for seven models on an NVIDIA L4. Both PathFM models are orange, and circle area represents model size." loading="lazy">
+          <figcaption>Quantile models use independent completions in this timing comparison, with the corresponding FPS scores.
+            <span class="latency-figure-links"><a href="assets/scaling-latency.pdf">Paper figure <span aria-hidden="true">↗</span></a><a href="assets/latency-data.json" download>Download data <span aria-hidden="true">↓</span></a></span>
+          </figcaption>
+        </figure>
+        <div class="method-intro">
+          <h3>How PathFM generates trajectories</h3>
+          <p>Flow matching learns a joint velocity field over future trajectories.
+            Distillation reduces sampling to one or two evaluations per output block, and direct score refinement calibrates the resulting forecasts.
+          </p>
+        </div>
+        <div class="method-steps">
+          <article>
+            <h4>Joint flow matching</h4>
+            <p>A temporal and channel-attention transformer transports Gaussian noise into complete multivariate futures, conditioned on history and known covariates.</p>
+          </article>
+          <article>
+            <h4>Parallel decoding distillation</h4>
+            <p>A student predicts multiple flow intervals from shared features.
+              Fusing its output heads produces a forecast block in a single network evaluation.
+            </p>
+          </article>
+          <article>
+            <h4>Direct score refinement</h4>
+            <p>Fair CRPS is differentiated through the distilled sampler.
+              Teacher supervision is retained while the generated forecasts are refined.
+            </p>
+          </article>
+        </div>
+        <figure class="paper-figure method-figure">
+          <a href="assets/method.pdf" aria-label="Open the PathFM training and sampling diagram as a PDF">
+            <img src="assets/method.webp" alt="Flow training, parallel decoding distillation, direct CRPS refinement, and stratified ensemble sampling. The backbone caches history representations and reuses them across separate forecast draws." width="2200" height="1367" loading="lazy">
+          </a>
+          <figcaption>The flow-independent prefix and history attention are computed once and reused across forecast paths.
+            Packed future states keep ensemble generation efficient.
+            <a href="assets/method.pdf">View figure <span aria-hidden="true">↗</span></a>
+          </figcaption>
+        </figure>
+      </div>
+    </section>
+
+
+    <section class="context-section section" id="context-study" aria-labelledby="context-heading">
+      <div class="wrap">
+        <div class="context-heading">
+          <div>
+            <p class="eyebrow">Forecasting with limited history</p>
+            <h2 id="context-heading">Better path forecasts<br> with limited history.</h2>
+          </div>
+          <p>PathFM learns temporal dependence directly, without retrofitting a Gaussian covariance structure.
+            The marginal baseline shown here fits a Gaussian AR(1) copula to the observed history.
+            Reliable correlation estimates need long, representative histories, helping explain PathFM’s larger FPS lead with only 64 context steps.
+          </p>
+        </div>
+        <figure class="context-figure" aria-labelledby="context-chart-heading">
+          <div class="context-chart-header">
+            <h3 id="context-chart-heading">Forecast Path Score <span>Higher is better</span></h3>
+            <div class="context-legend" aria-label="Models">
+              <span><i class="context-key-pathfm" aria-hidden="true"></i>PathFM-300M</span>
+              <span><i class="context-key-baseline" aria-hidden="true"></i>TimesFM-3 <small>+ history AR(1) / IQF</small></span>
+            </div>
+          </div>
+          <div class="context-chart-body">
+            <div class="context-plot-wrap">
+              <svg id="context-plot" class="context-plot" role="img" aria-label="FPS increases with available history for both models. PathFM-300M has the larger score at each of the four tested history limits. Exact scores and paired uncertainty are available in the table below." hidden></svg>
+              <table id="context-fallback" class="context-fallback">
+                <caption>FPS at each history limit, in steps.</caption>
+                <thead><tr><th scope="col">History</th><th scope="col">PathFM-300M</th><th scope="col">TimesFM-3</th></tr></thead>
+                <tbody>
+                  <tr><th scope="row">64</th><td>0.4343</td><td>0.4028</td></tr>
+                  <tr><th scope="row">256</th><td>0.5014</td><td>0.4895</td></tr>
+                  <tr><th scope="row">1,024</th><td>0.5417</td><td>0.5288</td></tr>
+                  <tr><th scope="row">8,192</th><td>0.5524</td><td>0.5451</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="context-readout">
+              <p class="context-selected-label"><span id="context-selected-limit">64</span>-step history limit</p>
+              <p class="context-gain" id="context-selected-gain">+0.0315</p>
+              <p class="context-gain-label">FPS over TimesFM-3</p>
+              <dl class="context-selected-scores">
+                <div><dt>PathFM-300M</dt><dd id="context-selected-pathfm">0.4343</dd></div>
+                <div><dt>TimesFM-3</dt><dd id="context-selected-baseline">0.4028</dd></div>
+              </dl>
+              <p class="context-interval"><span>Paired 95% confidence interval</span><strong id="context-selected-ci">[+0.0127, +0.0537]</strong></p>
+            </div>
+          </div>
+          <figcaption class="context-chart-footer">
+            <div class="context-picker" id="context-picker" hidden>
+              <span id="context-picker-label">History limit</span>
+              <div class="context-options" role="group" aria-labelledby="context-picker-label">
+                <button type="button" data-context="64" aria-label="64 context steps" aria-pressed="true">64</button>
+                <button type="button" data-context="256" aria-label="256 context steps" aria-pressed="false">256</button>
+                <button type="button" data-context="1024" aria-label="1,024 context steps" aria-pressed="false">1,024</button>
+                <button type="button" data-context="8192" aria-label="8,192 context steps" aria-pressed="false">8,192</button>
+              </div>
+            </div>
+            <p class="context-sampling">94 tasks <span aria-hidden="true">·</span> 128 stratified paths <span aria-hidden="true">·</span> 4 sampling seeds</p>
+          </figcaption>
+        </figure>
+        <p id="context-selection-status" class="sr-only" role="status" aria-live="polite"></p>
+        <details class="context-details">
+          <summary><span>Exact results and evaluation protocol</span><span class="expand-symbol" aria-hidden="true">+</span></summary>
+          <p>The raw history is cropped before preprocessing for both models.
+            TimesFM-3’s history AR(1)/IQF completion is fitted using only the retained history.
+            Raw losses are averaged over four sampling seeds before FPS aggregation.
+          </p>
+          <div class="context-table-wrap">
+            <table class="context-table">
+              <caption>Differences are PathFM-300M minus TimesFM-3.
+                Intervals use 10,000 paired bootstrap draws, resampling tasks or dataset families.
+                The chart readout shows the task interval.
+              </caption>
+              <thead><tr><th scope="col">History limit</th><th scope="col">PathFM-300M</th><th scope="col">TimesFM-3</th><th scope="col">FPS difference</th><th scope="col">Task 95% CI</th><th scope="col">Family 95% CI</th></tr></thead>
+              <tbody>
+                <tr><th scope="row">64</th><td>0.4343</td><td>0.4028</td><td>+0.0315</td><td>[+0.0127, +0.0537]</td><td>[+0.0049, +0.0607]</td></tr>
+                <tr><th scope="row">256</th><td>0.5014</td><td>0.4895</td><td>+0.0120</td><td>[−0.0015, +0.0262]</td><td>[−0.0034, +0.0300]</td></tr>
+                <tr><th scope="row">1,024</th><td>0.5417</td><td>0.5288</td><td>+0.0129</td><td>[+0.0017, +0.0248]</td><td>[−0.0013, +0.0287]</td></tr>
+                <tr><th scope="row">8,192</th><td>0.5524</td><td>0.5451</td><td>+0.0073</td><td>[−0.0032, +0.0186]</td><td>[−0.0069, +0.0231]</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+        <div class="context-source">
+          <p>From the paper’s context-length study.</p>
+          <div><a href="https://arxiv.org/abs/2610.22358">Paper <span aria-hidden="true">↗</span></a><a href="assets/context-data.json" download>Download data <span aria-hidden="true">↓</span></a></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="models" aria-labelledby="models-heading">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">Use PathFM</p>
+          <h2 id="models-heading">Open code.<br><em>Ready-to-use models.</em></h2>
+        </div>
+        <p>Sample multivariate futures, compute quantiles, or continue each path from its own generated history.
+          General forecasting and specialized chaotic-system checkpoints share the same Python interface.
+        </p>
+      </div>
+      <div class="quickstart-layout">
+        <div class="quickstart-copy">
+          <h3>A forecast you can work with.</h3>
+          <p>Install the package with Python 3.11 or newer.
+            Inputs have shape <code>[batch, channels, context]</code>.
+            Each returned item contains <code>[channels, samples, horizon]</code>.
+          </p>
+          <pre class="install-command"><code>pip install git+https://github.com/autogluon/PathFM.git</code></pre>
+          <p>Use <code>rollout()</code> for longer horizons and <code>predict_quantiles()</code> for marginal summaries.</p>
+          <a class="text-link" href="https://github.com/autogluon/PathFM#usage">Full documentation <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="code-panel">
+          <div class="code-heading"><span>Forecast paths with Python</span><button class="copy-button" type="button" data-copy="quickstart-code">Copy code</button></div>
+          <pre><code id="quickstart-code"><span class="syntax-keyword">import</span> torch
+<span class="syntax-keyword">from</span> pathfm <span class="syntax-keyword">import</span> PathFMPipeline
+
+torch.manual_seed(<span class="syntax-number">42</span>)
+model = PathFMPipeline.from_pretrained(
+    <span class="syntax-string">"autogluon/pathfm-125m"</span>, device=<span class="syntax-string">"cuda"</span>
+)
+
+<span class="syntax-comment"># One series with 512 observed time steps</span>
+context = torch.sin(
+    torch.arange(<span class="syntax-number">512</span>, dtype=torch.float32) / <span class="syntax-number">10</span>
+)[<span class="syntax-keyword">None</span>, <span class="syntax-keyword">None</span>, :]
+paths = model.predict_samples(context, prediction_length=<span class="syntax-number">128</span>)
+
+<span class="syntax-comment"># A distribution over totals and peaks</span>
+samples = paths[<span class="syntax-number">0</span>]
+totals = samples.sum(dim=-<span class="syntax-number">1</span>)
+peaks = samples.amax(dim=-<span class="syntax-number">1</span>)</code></pre>
+        </div>
+      </div>
+      <div class="model-table-wrap">
+        <table class="model-table">
+          <caption>Pretrained models</caption>
+          <thead><tr><th scope="col">Model</th><th scope="col">Context</th><th scope="col">Native horizon</th><th scope="col">Weights</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">PathFM-125M<span>General forecasting</span></th><td>Up to 8,192</td><td>480</td><td><a href="https://huggingface.co/autogluon/pathfm-125m" aria-label="PathFM-125M weights on Hugging Face">Hugging Face <span aria-hidden="true">↗</span></a></td></tr>
+            <tr><th scope="row">PathFM-300M<span>General forecasting</span></th><td>Up to 8,192</td><td>480</td><td><a href="https://huggingface.co/autogluon/pathfm-300m" aria-label="PathFM-300M weights on Hugging Face">Hugging Face <span aria-hidden="true">↗</span></a></td></tr>
+            <tr><th scope="row">PathFM-Chaotic-75M<span>Chaotic dynamics</span></th><td>512</td><td>256</td><td><a href="https://huggingface.co/autogluon/pathfm-chaotic-75m" aria-label="PathFM-Chaotic-75M weights on Hugging Face">Hugging Face <span aria-hidden="true">↗</span></a></td></tr>
+            <tr><th scope="row">PathFM-Chaotic-125M<span>Chaotic dynamics</span></th><td>512</td><td>256</td><td><a href="https://huggingface.co/autogluon/pathfm-chaotic-125m" aria-label="PathFM-Chaotic-125M weights on Hugging Face">Hugging Face <span aria-hidden="true">↗</span></a></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="figure-caption">Context and horizon are measured in time steps.
+        The general checkpoints default to single-step distilled sampling.
+        The chaotic checkpoints default to ten-step Euler sampling.
+        The paper reports the 125M release family as 126M, including its distillation heads.
+      </p>
+    </section>
+
+    <section class="citation-section section" id="citation" aria-labelledby="citation-heading">
+      <div class="wrap citation-layout">
+        <div>
+          <p class="eyebrow">Citation</p>
+          <h2 id="citation-heading">Build on this work.</h2>
+          <p>If you use PathFM or fps-bench in your research, please cite the paper.</p>
+          <a class="text-link" href="https://arxiv.org/abs/2610.22358">arXiv 2610.22358 <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="citation-code">
+          <button class="copy-button" type="button" data-copy="bibtex">Copy BibTeX</button>
+          <pre><code id="bibtex">@misc{yao2026pathfm,
+  title = {{PathFM}: Fast Generative Forecasting
+           of Multivariate Trajectories},
+  author = {Jiachen Yao and Xiyuan Zhang and Annan Yu
+            and Boran Han and Abdul Fatir Ansari
+            and Shuai Zhang and Michael Bohlke-Schneider
+            and Bernie Wang},
+  year = {2026},
+  eprint = {2610.22358},
+  archivePrefix = {arXiv},
+  url = {https://arxiv.org/abs/2610.22358}
+}</code></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap site-footer">
+    <a class="wordmark" href="#top">Path<span>FM</span></a>
+    <p>California Institute of Technology <span aria-hidden="true">·</span> Amazon</p>
+    <div><a href="https://github.com/autogluon/PathFM">GitHub</a><a href="#citation">Cite</a><a href="assets/provenance.json">Figure &amp; data sources</a></div>
+  </footer>
+  <div id="copy-status" class="copy-status" role="status" aria-live="polite"></div>
+</body>
+</html>

@@ -1,0 +1,122 @@
+{
+  "axes": [
+    {
+      "key": "es",
+      "label": "Energy score",
+      "short": "ES"
+    },
+    {
+      "key": "des",
+      "label": "Changes (DES)",
+      "short": "DES"
+    },
+    {
+      "key": "vs05",
+      "label": "Variogram",
+      "short": "VS"
+    },
+    {
+      "key": "cumsum_crps",
+      "label": "Horizon total",
+      "short": "Total"
+    },
+    {
+      "key": "max_crps",
+      "label": "Maximum",
+      "short": "Max"
+    },
+    {
+      "key": "fpt_crps",
+      "label": "First passage",
+      "short": "FPT"
+    }
+  ],
+  "models": [
+    {
+      "name": "PathFM-300M",
+      "entry": "c300__returned32",
+      "color": "#087f72",
+      "selected": true,
+      "completion": "Native paths",
+      "fps": 0.5457617375661781,
+      "values": {
+        "es": 0.4994831133783464,
+        "des": 0.4595409708380964,
+        "vs05": 0.6304889282237504,
+        "cumsum_crps": 0.5476005176510929,
+        "max_crps": 0.5233618409110047,
+        "fpt_crps": 0.5924485819449596
+      }
+    },
+    {
+      "name": "PathFM-126M",
+      "entry": "c125__returned32",
+      "color": "#69a89a",
+      "selected": false,
+      "completion": "Native paths",
+      "fps": 0.5386430265532054,
+      "values": {
+        "es": 0.49166567286039237,
+        "des": 0.4557493965051875,
+        "vs05": 0.6243629830704371,
+        "cumsum_crps": 0.5383135876979538,
+        "max_crps": 0.5102574749164941,
+        "fpt_crps": 0.5896155591530287
+      }
+    },
+    {
+      "name": "TimesFM-3",
+      "entry": "timesfm-3__baron_ar1__iqf__stratified32",
+      "color": "#bd7835",
+      "selected": true,
+      "completion": "History AR(1) / IQF",
+      "fps": 0.5446367260690835,
+      "values": {
+        "es": 0.5060620718586346,
+        "des": 0.4573904658117292,
+        "vs05": 0.6170620654582433,
+        "cumsum_crps": 0.5586104109859255,
+        "max_crps": 0.48604825162413684,
+        "fpt_crps": 0.6170735324908594
+      }
+    },
+    {
+      "name": "Chronos-2",
+      "entry": "chronos-2__baron_ar1__iqf__stratified32",
+      "color": "#6578b0",
+      "selected": true,
+      "completion": "History AR(1) / IQF",
+      "fps": 0.5274140477292817,
+      "values": {
+        "es": 0.49276746927659754,
+        "des": 0.4457034610581957,
+        "vs05": 0.6076710006063891,
+        "cumsum_crps": 0.5381673945019013,
+        "max_crps": 0.47235560011524114,
+        "fpt_crps": 0.5855623068994726
+      }
+    },
+    {
+      "name": "Toto-2.0-2.5B",
+      "entry": "toto-2.0-2.5B__baron_ar1__iqf__stratified32",
+      "color": "#8c6a91",
+      "selected": false,
+      "completion": "History AR(1) / IQF",
+      "fps": 0.4983876493721106,
+      "values": {
+        "es": 0.4568696054726921,
+        "des": 0.4303035157878006,
+        "vs05": 0.5639061594776609,
+        "cumsum_crps": 0.5022333455776978,
+        "max_crps": 0.4242480915248255,
+        "fpt_crps": 0.5880727321799235
+      }
+    }
+  ],
+  "maximum": 0.7,
+  "tasks": 94,
+  "paths": 32,
+  "source": "Overleaf/analysis/rebuttal_apply_20261117/evidence/component_plot_inputs.json",
+  "source_sha256": "5e8213ae128f8f48ce7be133e20a07392531c5134c4f2a664e80b27a08becb9f",
+  "identity_note": "Model identities and completions follow the entry IDs and the active manuscript's table tab:fps_main. The source plotting file has stale name/completion metadata for some baseline rows."
+}
